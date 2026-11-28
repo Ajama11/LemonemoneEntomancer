@@ -32,19 +32,14 @@ public class Unnamed59FirstSwarmPower() : LemonemoneEntomancerPower
 
         List<CardDrawnEntry> entries = CombatManager.Instance.History.Entries
             .OfType<CardDrawnEntry>()
+            .Where(IsSwarmThisTurn)
             .ToList();
         
-        int swarmsDrawnThisTurn = entries.Count(IsSwarmThisTurn);
-        if (swarmsDrawnThisTurn > Amount) return Task.CompletedTask;
+        if (entries.Count > Amount) return Task.CompletedTask;
         
         Flash();
 
-        CardModel? swarm = entries
-            .Where(IsSwarmThisTurn)
-            .ElementAtOrDefault(swarmsDrawnThisTurn - 1)
-            ?.Card;
-
-        if (swarm != null) CardCmd.Upgrade(swarm);
+        CardCmd.Upgrade(entries[^1].Card);
 
         return Task.CompletedTask;
     }
