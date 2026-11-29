@@ -3,7 +3,9 @@ using LemonemoneEntomancer.LemonemoneEntomancerCode.Relics;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Utils;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
+using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Rooms;
 
 namespace LemonemoneEntomancer.LemonemoneEntomancerCode.Relics;
@@ -12,6 +14,8 @@ public class TheHive() : LemonemoneEntomancerRelic
 {
     public override RelicRarity Rarity =>
         RelicRarity.Starter;
+    
+    public override RelicModel GetUpgradeReplacement() => ModelDb.Relic<DarkenedSkies>();
 
     private const string Combat = "Combat";
     private const string Turn = "Turn";
@@ -20,6 +24,11 @@ public class TheHive() : LemonemoneEntomancerRelic
     [
         new BugsVar(Combat, 1),
         new BugsVar(Turn, 1)
+    ];
+    
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    [
+        HoverTipFactory.Static(MyEnums.Bugs)
     ];
 
     public override async Task AfterRoomEntered(AbstractRoom room)

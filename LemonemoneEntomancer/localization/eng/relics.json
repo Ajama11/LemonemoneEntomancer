@@ -1,5 +1,8 @@
 {
   "LEMONEMONEENTOMANCER-THE_HIVE.title": "The Hive",
   "LEMONEMONEENTOMANCER-THE_HIVE.description": "#At the start of each combat, gain [blue]{Combat}[/blue] [gold]Bug(s)[/gold].\nAt the start of your turn, gain [blue]{Turn}[/blue] [gold]Bug(s)[/gold].",
-  "LEMONEMONEENTOMANCER-THE_HIVE.flavor": ""
+  "LEMONEMONEENTOMANCER-THE_HIVE.flavor": "",
+  "LEMONEMONEENTOMANCER-DARKENED_SKIES.title": "Darkened Skies",
+  "LEMONEMONEENTOMANCER-DARKENED_SKIES.description": "#At the start of each combat, gain [blue]{Combat}[/blue] [gold]Bug(s)[/gold] and [blue]{BugStrengthPower}[/blue] [gold]Bug Strength[/gold].\nAt the start of your turn, gain [blue]{Turn}[/blue] [gold]Bug(s)[/gold].",
+  "LEMONEMONEENTOMANCER-DARKENED_SKIES.flavor": ""
 }
