@@ -18,6 +18,11 @@ public class Defend() : LemonemoneEntomancerCard(1,
     [
         new BlockVar(5, BlockProps.card)
     ];
+    
+    protected override HashSet<CardTag> CanonicalTags =>
+    [
+        CardTag.Defend
+    ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
