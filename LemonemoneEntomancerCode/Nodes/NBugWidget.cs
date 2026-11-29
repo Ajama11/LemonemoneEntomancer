@@ -4,9 +4,12 @@ using LemonemoneEntomancer.LemonemoneEntomancerCode.Powers;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Singletons;
 using MegaCrit.Sts2.addons.mega_text;
 using MegaCrit.Sts2.Core.Assets;
+using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Helpers;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace LemonemoneEntomancer.LemonemoneEntomancerCode.Nodes;
@@ -55,35 +58,41 @@ public partial class NBugWidget : Control
 	
 	private void OnNoneButtonPressed()
 	{
-		if (_player == null) return;
+		if (!CanPressButtons) return;
 		
-		var action = new LoseBugsInWaitingAction(_player, Really.bigNumber);
+		var action = new LoseBugsInWaitingAction(_player!, Really.bigNumber);
 		RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(action);
 	}
 
 	private void OnAllButtonPressed()
 	{
-		if (_player == null) return;
+		if (!CanPressButtons) return;
 		
-		var action = new GainBugsInWaitingAction(_player, Really.bigNumber);
+		var action = new GainBugsInWaitingAction(_player!, Really.bigNumber);
 		RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(action);
 	}
 
 	private void OnMinusButtonPressed()
 	{
-		if (_player == null) return;
+		if (!CanPressButtons) return;
 		
-		var action = new LoseBugsInWaitingAction(_player, 1);
+		var action = new LoseBugsInWaitingAction(_player!, 1);
 		RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(action);
 	}
 
 	private void OnPlusButtonPressed()
 	{
-		if (_player == null) return;
+		if (!CanPressButtons) return;
 		
-		var action = new GainBugsInWaitingAction(_player, 1);
+		var action = new GainBugsInWaitingAction(_player!, 1);
 		RunManager.Instance.ActionQueueSynchronizer.RequestEnqueue(action);
 	}
+	
+	private bool CanPressButtons =>
+		_player is { Creature.CombatState.CurrentSide: CombatSide.Player } &&
+		NCombatRoom.Instance?.Ui.Hand.CurrentMode == NPlayerHand.Mode.Play &&
+		NCombatRoom.Instance.Ui.EndTurnButton._state == NEndTurnButton.State.Enabled &&
+		!CombatManager.Instance.IsOverOrEnding;
 
 	private void UpdateLabel()
 	{
