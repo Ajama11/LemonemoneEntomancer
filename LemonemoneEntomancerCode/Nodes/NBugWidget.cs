@@ -1,4 +1,5 @@
 using Godot;
+using LemonemoneEntomancer.LemonemoneEntomancerCode.Character;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.NetActions;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Powers;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Singletons;
@@ -48,12 +49,13 @@ public partial class NBugWidget : Control
 	public void Initialize(Player player)
 	{
 		_player = player;
+		Visible = player.Character is Entomancer;
 
-		BugsSingleton.LocalBugAmountChanged += UpdateLabel;
-		BugsSingleton.LocalBugSlotsChanged += UpdateLabel;
-		BugsSingleton.LocalBugsInWaitingChanged += UpdateLabel;
+		BugsSingleton.LocalBugAmountChanged += UpdateVisuals;
+		BugsSingleton.LocalBugSlotsChanged += UpdateVisuals;
+		BugsSingleton.LocalBugsInWaitingChanged += UpdateVisuals;
 
-		UpdateLabel();
+		UpdateVisuals();
 	}
 	
 	private void OnNoneButtonPressed()
@@ -94,7 +96,7 @@ public partial class NBugWidget : Control
 		NCombatRoom.Instance.Ui.EndTurnButton._state == NEndTurnButton.State.Enabled &&
 		!CombatManager.Instance.IsOverOrEnding;
 
-	private void UpdateLabel()
+	private void UpdateVisuals()
 	{
 		// ReSharper disable once UseNullPropagation
 		if (_player == null) return;
@@ -110,12 +112,14 @@ public partial class NBugWidget : Control
 
 		// Replace this with a LocString later! The buttons too!
 		_amountLabel?.SetTextAutoSize($"{currentBugs}{bugsInWaitingString} / {maxBugs}");
+
+		Visible = currentBugs > 0 || _player.Character is Entomancer;
 	}
 
 	public override void _ExitTree()
 	{
-		BugsSingleton.LocalBugAmountChanged -= UpdateLabel;
-		BugsSingleton.LocalBugSlotsChanged -= UpdateLabel;
-		BugsSingleton.LocalBugsInWaitingChanged -= UpdateLabel;
+		BugsSingleton.LocalBugAmountChanged -= UpdateVisuals;
+		BugsSingleton.LocalBugSlotsChanged -= UpdateVisuals;
+		BugsSingleton.LocalBugsInWaitingChanged -= UpdateVisuals;
 	}
 }
