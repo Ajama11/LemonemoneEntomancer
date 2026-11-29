@@ -2,6 +2,7 @@ using BaseLib.Abstracts;
 using BaseLib.Utils;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Hooks;
 using LemonemoneEntomancer.LemonemoneEntomancerCode.Powers;
+using LemonemoneEntomancer.LemonemoneEntomancerCode.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -32,6 +33,7 @@ public class BugsSingleton() : CustomSingletonModel(HookType.Combat)
 
     public static async Task GainBugs(Player player, int amount, CardModel? card = null, bool playAudio = true)
     {
+        if (playAudio && LocalContext.IsMe(player)) MySounds.PlayGainBug();
         await ChangeBugs(player, amount, card);
     }
     

@@ -1,6 +1,6 @@
 {
   "LEMONEMONEENTOMANCER-SWARM.title": "Swarm",
-  "LEMONEMONEENTOMANCER-SWARM.description": "#When drawn, draw !C! card(s) and gain !Bugs! [gold]Bug(s)[/gold].{IfUpgraded:show:\nWhen discarded, gain !Bugs! [gold]Bug(s)[/gold].|}",
+  "LEMONEMONEENTOMANCER-SWARM.description": "#When drawn, gain !Bugs! [gold]Bug(s)[/gold] and draw !C! card(s).{IfUpgraded:show:\nWhen discarded, gain !Bugs! [gold]Bug(s)[/gold].|}",
   "LEMONEMONEENTOMANCER-STRIKE.title": "Strike",
   "LEMONEMONEENTOMANCER-STRIKE.description": "#Deal !D! damage.",
   "LEMONEMONEENTOMANCER-DEFEND.title": "Defend",
@@ -143,7 +143,7 @@
   "LEMONEMONEENTOMANCER-UNNAMED74_SWARMS_TO_HIVES.title": "74 Swarms to Hives",
   "LEMONEMONEENTOMANCER-UNNAMED74_SWARMS_TO_HIVES.description": "#[gold]Transform[/gold] ALL [gold]Swarms[/gold] in your [gold]Hand[/gold] into [gold]Hives{IfUpgraded:show:+|}[/gold].",
   "LEMONEMONEENTOMANCER-HIVE.title": "Hive",
-  "LEMONEMONEENTOMANCER-HIVE.description": "#Draw !C! card(s).\nDiscard !Discard! card(s).\nWhen drawn, draw !C! card(s) and gain !Bugs! [gold]Bug(s)[/gold].{IfUpgraded:show:\nWhen discarded, gain !Bugs! [gold]Bug(s)[/gold].|}",
+  "LEMONEMONEENTOMANCER-HIVE.description": "#Draw !C! card(s).\nDiscard !Discard! card(s).\nWhen drawn, gain !Bugs! [gold]Bug(s)[/gold] and draw !C! card(s).{IfUpgraded:show:\nWhen discarded, gain !Bugs! [gold]Bug(s)[/gold].|}",
   "LEMONEMONEENTOMANCER-UNNAMED75_BLOCK_TO_BUZZED.title": "75 Block to Buzzed",
   "LEMONEMONEENTOMANCER-UNNAMED75_BLOCK_TO_BUZZED.description": "#Lose ALL of your [gold]Block[/gold].\nApply that much [gold]Buzzed[/gold].",
   "LEMONEMONEENTOMANCER-UNNAMED76_HP_BUZZED.title": "76 HP Buzzed",

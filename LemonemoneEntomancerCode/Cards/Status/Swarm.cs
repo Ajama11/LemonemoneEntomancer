@@ -43,9 +43,9 @@ public class Swarm() : LemonemoneEntomancerCard(-1,
     {
         if (card != this) return;
 
-        await MyActions.Draw(choiceContext, this);
-
         await MyActions.GainBugs(this);
+        
+        await MyActions.Draw(choiceContext, this);
     }
 
     public bool ShouldDoWhenDiscarded => IsUpgraded;

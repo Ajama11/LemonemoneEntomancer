@@ -21,12 +21,12 @@ public static class MySounds
     private static Timer? PlayWithCooldown(Timer? timer,
         ModSound? singleSfx = null, ModSound[]? multipleSfx = null,
         float volumeAdd = 0F, float volumeMult = 1F,
-        float pitchVariation = 0F, float basePitch = 1F)
+        float pitchVariation = 0F, float basePitch = 1F, double cooldown = 0.05)
     {
         if ((timer == null || !timer.IsValid()) && NRun.Instance != null)
         {
             timer = new Timer();
-            timer.WaitTime = 0.05;
+            timer.WaitTime = cooldown;
             timer.OneShot = true;
             
             NRun.Instance.GlobalUi.AddChildSafely(timer);
@@ -51,5 +51,11 @@ public static class MySounds
     #endregion
     
     // private static readonly ModSound GainBug1 = new("res://LemonemoneEntomancer/audio/bugs/gain1.ogg");
-    // private static readonly ModSound PhobiaGainBug1 = new("res://LemonemoneEntomancer/audio/bugs/gain_phobia1.ogg");
+    public static readonly ModSound GainBugPhobia = new("res://LemonemoneEntomancer/audio/bugs/gain_phobia.ogg");
+    
+    private static Timer? GainBugTimer { get; set; }
+    public static void PlayGainBug()
+    {
+        GainBugTimer = PlayWithCooldown(GainBugTimer, singleSfx: GainBugPhobia, pitchVariation: 0.05f);
+    }
 }

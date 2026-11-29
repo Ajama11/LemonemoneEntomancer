@@ -46,10 +46,10 @@ public class Hive() : LemonemoneEntomancerCard(0,
     public override async Task AfterCardDrawn(PlayerChoiceContext choiceContext, CardModel card, bool fromHandDraw)
     {
         if (card != this) return;
+        
+        await MyActions.GainBugs(this);
 
         await MyActions.Draw(choiceContext, this);
-
-        await MyActions.GainBugs(this);
     }
 
     public bool ShouldDoWhenDiscarded => IsUpgraded;
