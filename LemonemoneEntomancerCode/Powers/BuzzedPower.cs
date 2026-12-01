@@ -9,11 +9,13 @@ using LemonemoneEntomancer.LemonemoneEntomancerCode.Utils;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Commands.Builders;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
@@ -145,12 +147,18 @@ public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChang
     {
         if (Owner.Monster == null) return;
         
-        DynamicVars[ShouldDisplay].BoolVal = Owner.Monster!.IntendsToAttack;
-        
-        var intent = Owner.Monster.NextMove.Intents.FirstOrDefault(intent => intent is AttackIntent);
-        if (intent is not AttackIntent attackIntent) return;
+        DynamicVars[ShouldDisplay].BoolVal = Owner.Monster.IntendsToAttack;
 
-        GetInternalData<Data>().NumberOfHitsFromMonster = attackIntent.Repeats;
+        var attackIntents = Owner.Monster.NextMove.Intents.OfType<AttackIntent>();
+
+        int highestAmountOfHits = 0;
+        foreach (var attackIntent in attackIntents)
+        {
+            if (highestAmountOfHits < attackIntent.Repeats)
+                highestAmountOfHits = attackIntent.Repeats;
+        }
+
+        GetInternalData<Data>().NumberOfHitsFromMonster = highestAmountOfHits;
     }
 
     protected override object InitInternalData() => new Data();
