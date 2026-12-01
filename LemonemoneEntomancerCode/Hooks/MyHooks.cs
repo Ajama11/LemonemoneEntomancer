@@ -49,14 +49,4 @@ public static class MyHooks
             choiceContext,
             listener => listener.AfterBuzzedLost(choiceContext, buzzed, amount));
     }
-
-    public static void AfterMonsterIntentChanged(Creature creature, MoveState move)
-    {
-        if (creature.CombatState == null) return;
-        
-        foreach (var listener in creature.CombatState.IterateHookListeners().OfType<IAfterMonsterIntentChanged>())
-        {
-            listener.AfterMonsterIntentChanged(creature, move);
-        }
-    }
 }

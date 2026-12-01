@@ -25,7 +25,7 @@ using MegaCrit.Sts2.Core.ValueProps;
 
 namespace LemonemoneEntomancer.LemonemoneEntomancerCode.Powers;
 
-public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChanged
+public class BuzzedPower() : LemonemoneEntomancerPower
 {
     public override PowerType Type =>
         PowerType.Debuff;
@@ -33,24 +33,10 @@ public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChang
     public override PowerStackType StackType =>
         PowerStackType.Counter;
 
-    private const string ShouldDisplay = "ShouldDisplay";
-    
-    protected override IEnumerable<DynamicVar> CanonicalVars =>
-    [
-        new DisplayVar<BuzzedPower>("Display", power => $"{power.GetInternalData<Data>().AmountToLose}"),
-        new BoolVar(ShouldDisplay, false)
-    ];
-
     protected override IEnumerable<IHoverTip> ExtraHoverTips =>
     [
         HoverTipFactory.FromCard<Swarm>()
     ];
-
-    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
-    {
-        CalculateMonsterHits();
-        return Task.CompletedTask;
-    }
 
     public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier,
         CardModel? cardSource)
@@ -90,6 +76,7 @@ public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChang
         }
         
         data.CommandToModify = command;
+        data.AmountWhenAttackStarted = Amount;
         
         return Task.CompletedTask;
     }
@@ -100,17 +87,16 @@ public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChang
         if (Owner != dealer || !props.IsPoweredAttack()) return 0;
         
         Data data = GetInternalData<Data>();
-
-        int numberOfHits = Math.Max(1, data.NumberOfHitsFromMonster);
-
-        data.AmountToLose = Math.Max(0, amount * numberOfHits);
-        DynamicVars[ShouldDisplay].BoolVal = data.AmountToLose > 0;
         
-        return data.CommandToModify != null &&
-               cardSource != null &&
-               cardSource != data.CommandToModify.ModelSource ||
-               data.CommandToModify != null &&
-               data.CommandToModify.Attacker != dealer
+        return (
+                   data.CommandToModify != null && 
+                   cardSource != null && 
+                   cardSource != data.CommandToModify.ModelSource
+               ) ||
+               (
+                   data.CommandToModify != null && 
+                   data.CommandToModify.Attacker != dealer
+               )
             ? 0 : -Amount;
     }
 
@@ -121,52 +107,22 @@ public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChang
         if (data.CommandToModify != command) return;
 
         await PowerCmd.ModifyAmount(choiceContext, this,
-            -data.AmountToLose, null, null);
+            -data.AmountWhenAttackStarted, null, null);
 
-        if (data.AmountToLose > 0)
+        foreach (var player in data.Appliers)
         {
-            foreach (var player in data.Appliers)
-            {
-                await MyActions.CreateSwarm(1, player, CombatState);
-            }
+            await MyActions.CreateSwarm(1, player, CombatState);
         }
 
         data.CommandToModify = null;
-        data.AmountToLose = 0;
-        DynamicVars[ShouldDisplay].BoolVal = false;
-    }
-    
-    public void AfterMonsterIntentChanged(Creature creature, MoveState move)
-    {
-        if (creature != Owner) return;
-
-        CalculateMonsterHits();
-    }
-
-    public void CalculateMonsterHits()
-    {
-        if (Owner.Monster == null) return;
-        
-        DynamicVars[ShouldDisplay].BoolVal = Owner.Monster.IntendsToAttack;
-
-        var attackIntents = Owner.Monster.NextMove.Intents.OfType<AttackIntent>();
-
-        int highestAmountOfHits = 0;
-        foreach (var attackIntent in attackIntents)
-        {
-            if (highestAmountOfHits < attackIntent.Repeats)
-                highestAmountOfHits = attackIntent.Repeats;
-        }
-
-        GetInternalData<Data>().NumberOfHitsFromMonster = highestAmountOfHits;
+        data.AmountWhenAttackStarted = 0;
     }
 
     protected override object InitInternalData() => new Data();
     public class Data
     {
         public AttackCommand? CommandToModify;
-        public decimal AmountToLose;
-        public int NumberOfHitsFromMonster;
+        public decimal AmountWhenAttackStarted;
         public readonly List<Player> Appliers = [];
     }
 }
