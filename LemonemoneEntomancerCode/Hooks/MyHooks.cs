@@ -4,6 +4,7 @@ using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace LemonemoneEntomancer.LemonemoneEntomancerCode.Hooks;
@@ -47,5 +48,15 @@ public static class MyHooks
         return HookUtils.Dispatch<IAfterBuzzedLost>(buzzed.CombatState,
             choiceContext,
             listener => listener.AfterBuzzedLost(choiceContext, buzzed, amount));
+    }
+
+    public static void AfterMonsterIntentChanged(Creature creature, MoveState move)
+    {
+        if (creature.CombatState == null) return;
+        
+        foreach (var listener in creature.CombatState.IterateHookListeners().OfType<IAfterMonsterIntentChanged>())
+        {
+            listener.AfterMonsterIntentChanged(creature, move);
+        }
     }
 }

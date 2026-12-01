@@ -17,11 +17,13 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.MonsterMoves.Intents;
+using MegaCrit.Sts2.Core.MonsterMoves.MonsterMoveStateMachine;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace LemonemoneEntomancer.LemonemoneEntomancerCode.Powers;
 
-public class BuzzedPower() : LemonemoneEntomancerPower
+public class BuzzedPower() : LemonemoneEntomancerPower, IAfterMonsterIntentChanged
 {
     public override PowerType Type =>
         PowerType.Debuff;
@@ -41,6 +43,12 @@ public class BuzzedPower() : LemonemoneEntomancerPower
     [
         HoverTipFactory.FromCard<Swarm>()
     ];
+
+    public override Task AfterApplied(Creature? applier, CardModel? cardSource)
+    {
+        CalculateMonsterHits();
+        return Task.CompletedTask;
+    }
 
     public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier,
         CardModel? cardSource)
@@ -91,7 +99,9 @@ public class BuzzedPower() : LemonemoneEntomancerPower
         
         Data data = GetInternalData<Data>();
 
-        data.AmountToLose = Math.Max(0, Math.Min(amount, Amount));
+        int numberOfHits = Math.Max(1, data.NumberOfHitsFromMonster);
+
+        data.AmountToLose = Math.Max(0, amount * numberOfHits);
         DynamicVars[ShouldDisplay].BoolVal = data.AmountToLose > 0;
         
         return data.CommandToModify != null &&
@@ -123,13 +133,24 @@ public class BuzzedPower() : LemonemoneEntomancerPower
         data.AmountToLose = 0;
         DynamicVars[ShouldDisplay].BoolVal = false;
     }
-
-    public override Task AfterEnergyReset(Player player)
+    
+    public void AfterMonsterIntentChanged(Creature creature, MoveState move)
     {
-        if (Owner.Monster == null) return Task.CompletedTask;
-        DynamicVars[ShouldDisplay].BoolVal = Owner.Monster.IntendsToAttack;
+        if (creature != Owner) return;
+
+        CalculateMonsterHits();
+    }
+
+    public void CalculateMonsterHits()
+    {
+        if (Owner.Monster == null) return;
         
-        return Task.CompletedTask;
+        DynamicVars[ShouldDisplay].BoolVal = Owner.Monster!.IntendsToAttack;
+        
+        var intent = Owner.Monster.NextMove.Intents.FirstOrDefault(intent => intent is AttackIntent);
+        if (intent is not AttackIntent attackIntent) return;
+
+        GetInternalData<Data>().NumberOfHitsFromMonster = attackIntent.Repeats;
     }
 
     protected override object InitInternalData() => new Data();
@@ -137,6 +158,7 @@ public class BuzzedPower() : LemonemoneEntomancerPower
     {
         public AttackCommand? CommandToModify;
         public decimal AmountToLose;
+        public int NumberOfHitsFromMonster;
         public readonly List<Player> Appliers = [];
     }
 }
